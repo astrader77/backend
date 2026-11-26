@@ -34,6 +34,15 @@ const settingSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    investmentPassword: {
+      type: String,
+      default: '1234',
+    },
+    cashInHand: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   { timestamps: true }
 );

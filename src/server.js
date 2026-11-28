@@ -15,6 +15,7 @@ import expenseRoutes from './routes/expenseRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
 import investmentRoutes from './routes/investmentRoutes.js';
+import previousRecordRoutes from './routes/previousRecordRoutes.js';
 
 dotenv.config();
 
@@ -60,6 +61,7 @@ app.use('/api/expenses', expenseRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/investments', investmentRoutes);
+app.use('/api/previous-records', previousRecordRoutes);
 
 // Fallback 404 handler
 app.use((req, res) => {

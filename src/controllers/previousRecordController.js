@@ -87,6 +87,8 @@ export const createPreviousRecord = async (req, res) => {
       date,
       quantity,
       unit,
+      costPrice,
+      salePrice,
       rate,
       totalAmount,
       profit,
@@ -111,6 +113,8 @@ export const createPreviousRecord = async (req, res) => {
       date: date ? new Date(date) : new Date(),
       quantity: Number(quantity) || 0,
       unit: unit?.trim() || 'Bag',
+      costPrice: Number(costPrice) || 0,
+      salePrice: Number(salePrice) || 0,
       rate: Number(rate) || 0,
       totalAmount: Number(totalAmount) || 0,
       profit: Number(profit) || 0,
@@ -151,6 +155,8 @@ export const updatePreviousRecord = async (req, res) => {
       date,
       quantity,
       unit,
+      costPrice,
+      salePrice,
       rate,
       totalAmount,
       profit,
@@ -167,6 +173,8 @@ export const updatePreviousRecord = async (req, res) => {
     if (date !== undefined) record.date = new Date(date);
     if (quantity !== undefined) record.quantity = Number(quantity) || 0;
     if (unit !== undefined) record.unit = unit.trim();
+    if (costPrice !== undefined) record.costPrice = Number(costPrice) || 0;
+    if (salePrice !== undefined) record.salePrice = Number(salePrice) || 0;
     if (rate !== undefined) record.rate = Number(rate) || 0;
     if (totalAmount !== undefined) record.totalAmount = Number(totalAmount) || 0;
     if (profit !== undefined) record.profit = Number(profit) || 0;

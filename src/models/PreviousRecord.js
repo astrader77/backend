@@ -33,6 +33,14 @@ const previousRecordSchema = new mongoose.Schema(
       default: 'Bag',
       trim: true,
     },
+    costPrice: {
+      type: Number,
+      default: 0,
+    },
+    salePrice: {
+      type: Number,
+      default: 0,
+    },
     rate: {
       type: Number,
       default: 0,

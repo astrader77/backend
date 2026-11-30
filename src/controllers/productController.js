@@ -194,6 +194,7 @@ export const updateProduct = async (req, res) => {
       kgPerBag,
       purchasePrice,
       sellingPrice,
+      currentStock,
       minimumStock,
       unit,
       description,
@@ -222,6 +223,9 @@ export const updateProduct = async (req, res) => {
     if (kgPerBag !== undefined) product.kgPerBag = Number(kgPerBag);
     if (purchasePrice !== undefined) product.purchasePrice = Number(purchasePrice);
     if (sellingPrice !== undefined) product.sellingPrice = Number(sellingPrice);
+    if (currentStock !== undefined && currentStock !== '') {
+      product.currentStock = Math.max(0, Number(currentStock));
+    }
     if (minimumStock !== undefined) product.minimumStock = Number(minimumStock);
     if (unit) product.unit = unit;
     if (description !== undefined) product.description = description;

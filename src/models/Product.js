@@ -48,6 +48,12 @@ const productSchema = new mongoose.Schema(
       enum: ['Bag', 'Kg'],
       default: 'Bag',
     },
+    expenseName: {
+      type: String,
+      trim: true,
+      default: '',
+      // e.g. Transport, Loading, Labour, etc.
+    },
     expensePerBag: {
       type: Number,
       default: 0,

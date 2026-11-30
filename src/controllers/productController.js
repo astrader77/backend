@@ -82,6 +82,7 @@ export const createProduct = async (req, res) => {
       minimumStock,
       unit,
       description,
+      expenseName,
       expensePerBag,
     } = req.body;
 
@@ -115,6 +116,7 @@ export const createProduct = async (req, res) => {
       minimumStock: minimumStock !== undefined ? Number(minimumStock) : 10,
       unit: unit || 'Bag',
       description,
+      expenseName: expenseName ? expenseName.trim() : '',
       expensePerBag: expensePerBag !== undefined ? Number(expensePerBag) : 0,
     });
 
@@ -172,6 +174,7 @@ export const updateProduct = async (req, res) => {
       minimumStock,
       unit,
       description,
+      expenseName,
       expensePerBag,
     } = req.body;
 
@@ -198,6 +201,7 @@ export const updateProduct = async (req, res) => {
     if (minimumStock !== undefined) product.minimumStock = Number(minimumStock);
     if (unit) product.unit = unit;
     if (description !== undefined) product.description = description;
+    if (expenseName !== undefined) product.expenseName = expenseName ? expenseName.trim() : '';
     if (expensePerBag !== undefined) product.expensePerBag = Number(expensePerBag);
 
     await product.save();

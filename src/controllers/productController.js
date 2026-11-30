@@ -84,6 +84,7 @@ export const createProduct = async (req, res) => {
       description,
       expenseName,
       expensePerBag,
+      expenses,
     } = req.body;
 
     if (!productName || purchasePrice === undefined || sellingPrice === undefined) {
@@ -105,6 +106,27 @@ export const createProduct = async (req, res) => {
     }
 
     const initialStock = Number(openingStock) || 0;
+
+    // Handle parsed multiple expenses
+    let parsedExpenses = [];
+    if (Array.isArray(expenses)) {
+      parsedExpenses = expenses
+        .filter((e) => e && (e.name || Number(e.amount) > 0))
+        .map((e) => ({
+          name: (e.name || '').trim(),
+          amount: Number(e.amount) || 0,
+        }));
+    }
+
+    let calculatedTotalExpense = parsedExpenses.reduce((sum, item) => sum + item.amount, 0);
+    if (calculatedTotalExpense === 0 && expensePerBag !== undefined) {
+      calculatedTotalExpense = Number(expensePerBag) || 0;
+    }
+
+    const primaryExpenseName = parsedExpenses.length > 0 
+      ? parsedExpenses.map(e => e.name).filter(Boolean).join(', ') 
+      : (expenseName ? expenseName.trim() : '');
+
     const product = await Product.create({
       productName: productName.trim(),
       category: category || 'Urea Fertilizer',
@@ -116,8 +138,9 @@ export const createProduct = async (req, res) => {
       minimumStock: minimumStock !== undefined ? Number(minimumStock) : 10,
       unit: unit || 'Bag',
       description,
-      expenseName: expenseName ? expenseName.trim() : '',
-      expensePerBag: expensePerBag !== undefined ? Number(expensePerBag) : 0,
+      expenses: parsedExpenses,
+      expenseName: primaryExpenseName,
+      expensePerBag: calculatedTotalExpense,
     });
 
     const { session } = await getOrSyncCurrentSession();
@@ -176,6 +199,7 @@ export const updateProduct = async (req, res) => {
       description,
       expenseName,
       expensePerBag,
+      expenses,
     } = req.body;
 
     const product = await Product.findById(req.params.id);
@@ -201,8 +225,21 @@ export const updateProduct = async (req, res) => {
     if (minimumStock !== undefined) product.minimumStock = Number(minimumStock);
     if (unit) product.unit = unit;
     if (description !== undefined) product.description = description;
-    if (expenseName !== undefined) product.expenseName = expenseName ? expenseName.trim() : '';
-    if (expensePerBag !== undefined) product.expensePerBag = Number(expensePerBag);
+
+    if (expenses !== undefined && Array.isArray(expenses)) {
+      const parsedExpenses = expenses
+        .filter((e) => e && (e.name || Number(e.amount) > 0))
+        .map((e) => ({
+          name: (e.name || '').trim(),
+          amount: Number(e.amount) || 0,
+        }));
+      product.expenses = parsedExpenses;
+      product.expensePerBag = parsedExpenses.reduce((sum, item) => sum + item.amount, 0);
+      product.expenseName = parsedExpenses.map(e => e.name).filter(Boolean).join(', ');
+    } else {
+      if (expenseName !== undefined) product.expenseName = expenseName ? expenseName.trim() : '';
+      if (expensePerBag !== undefined) product.expensePerBag = Number(expensePerBag);
+    }
 
     await product.save();
 

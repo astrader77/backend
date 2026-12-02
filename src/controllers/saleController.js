@@ -9,9 +9,21 @@ import { getCurrentBusinessDate, getNowPKT } from '../utils/timeHelper.js';
 // Helper to generate invoice number: INV-YYYYMMDD-XXXX
 const generateInvoiceNumber = async (businessDate) => {
   const dateFormatted = businessDate.replace(/-/g, '');
-  const countToday = await Sale.countDocuments({ businessDate });
-  const sequence = String(countToday + 1).padStart(4, '0');
-  return `INV-${dateFormatted}-${sequence}`;
+  const prefix = `INV-${dateFormatted}-`;
+  const lastSale = await Sale.findOne({ invoiceNumber: { $regex: `^${prefix}` } })
+    .sort({ invoiceNumber: -1 })
+    .select('invoiceNumber')
+    .lean();
+
+  let nextSeq = 1;
+  if (lastSale && lastSale.invoiceNumber) {
+    const parts = lastSale.invoiceNumber.split('-');
+    const lastNum = parseInt(parts[parts.length - 1], 10);
+    if (!isNaN(lastNum)) {
+      nextSeq = lastNum + 1;
+    }
+  }
+  return `${prefix}${String(nextSeq).padStart(4, '0')}`;
 };
 
 // @desc    Complete a POS Sale

@@ -45,9 +45,18 @@ export const getPreviousRecords = async (req, res) => {
       .filter((r) => r.recordType === 'SALE')
       .reduce((sum, r) => sum + (r.totalAmount || 0), 0);
 
-    const totalPurchases = allRecords
+    const directPurchases = allRecords
       .filter((r) => r.recordType === 'PURCHASE')
       .reduce((sum, r) => sum + (r.totalAmount || 0), 0);
+
+    const saleCostPurchases = allRecords
+      .filter((r) => r.recordType === 'SALE' && r.costPrice > 0)
+      .reduce((sum, r) => {
+        const qty = r.quantity > 0 ? r.quantity : 1;
+        return sum + r.costPrice * qty;
+      }, 0);
+
+    const totalPurchases = directPurchases + saleCostPurchases;
 
     const totalExpenses = allRecords
       .filter((r) => r.recordType === 'EXPENSE')
